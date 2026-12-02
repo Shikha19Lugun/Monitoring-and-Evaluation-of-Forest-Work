@@ -1,0 +1,58 @@
+﻿@model ForestDeptNew.Models.Block
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml"; 
+}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editing Block Name - Forest Dept</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+
+</head>
+
+
+<body>
+
+
+    <main class="flex-shrink-0 items-center justify-center p-6 bg-cover" style="background-image: url('/images/frange.jpg');">
+    <div class="min-h-screen flex items-center justify-center p-6">
+        <div class="bg-white shadow-xl rounded-xl w-full max-w-5xl p-6">
+
+            <h2 class="text-2xl font-bold mb-4">Edit Block Name</h2>
+
+            <form method="post" asp-action="UpdateBlock">
+
+
+                <!-- Hidden field to keep track of WHICH row we are editing -->
+                <input type="hidden" name="BK_No" value="@Model.block_id" />
+
+                @* <input type="hidden" asp-for="block_id" />
+                <input type="hidden" asp-for="range_id" /> *@
+                <input type="hidden" name="Sr_No1" value="@Model.range_id" />
+
+                <div class="mb-4">
+                    <label class="block text-sm font-semibold mb-1">New Name for Block</label>
+                    <input type="text" name="Name" value="@Model.block_name" required
+                           class="w-full border border-gray-300 rounded-lg px-3 py-2" />
+                </div>
+
+                <button type="submit" class="bg-blue-600 text-white px-6 py-2 rounded-lg">
+                    Save Changes
+                </button>
+                <a asp-action="Block" class="ml-4 text-gray-600">Cancel</a>
+            </form>
+            </<div>
+            </div>
+            </main>
+
+</body>
+</html>

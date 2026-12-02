@@ -1,0 +1,117 @@
+﻿@model IEnumerable<ForestDeptNew.Models.Range>
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml"; 
+}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ranges of Rewari - Forest Dept</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        body {
+            background: linear-gradient(to right,#e8f5e9,#f1f8e9);
+        }
+    </style>
+
+</head>
+
+
+<body style="background-image: url('frange.jpg'); background-size: cover;">
+    
+
+    <main class="flex-shrink-0 items-center justify-center p-6 bg-cover" style="background-image: url('/images/frange.jpg');">
+    <div class=" min-h-screen flex items-center justify-center p-6">
+        <div class="bg-white shadow-xl rounded-xl w-full max-w-5xl p-6">
+
+            <!-- Title -->
+            <h2 class="text-3xl font-bold text-center text-green-800 mb-6">
+                Ranges 
+            </h2>
+
+            <!-- Table -->
+            <div class="overflow-x-auto">
+                <table class="w-full border border-gray-200 rounded-lg overflow-hidden">
+
+                    <thead class="bg-green-700 text-white">
+                        <tr>
+                            <th class="px-4 py-3 text-left">Range ID</th>
+                            <th class="px-4 py-3 text-left">Range Name</th>
+                            <th class="px-4 py-3 text-center">Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr class="hover:bg-green-50 transition">
+                                <td class="px-4 py-3">
+                                    @item.Range_id
+                                </td>
+                                <td class="px-4 py-3 font-medium">
+                                    @item.Range_name
+                                </td>
+                                <td class="px-4 py-3 text-center space-x-2">
+                                    <div class="flex items-center gap-5">
+                                        <a href="/ForestDept/Block/@item.Range_id" class="bg-green-500 text-white px-3 py-1 rounded-md"> View Blocks</a>
+                                        <a asp-action="EditRange" asp-route-id="@item.Range_id" class="bg-blue-500 text-white px-3 py-1 rounded-md">Edit</a>
+                                                  
+                                
+                                        <form asp-action="DeleteRange" asp-route-id="@item.Range_id" method="post"
+                                              onsubmit="return confirm(' WARNING: Are you sure you want to DELETE THIS @item.Range_id?');">
+                                        <button type="submit" class="bg-red-500 text-white px-3 py-1 rounded-md">Delete</button>
+                                    </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+
+
+                    <!-- Add New Range -->
+                    <tfoot class="bg-gray-100">
+                        <tr>
+                            <td colspan="3" class="px-4 py-4">
+                                <!-- Form starts here -->
+                                <form method="post" asp-controller="ForestDept" asp-action="AddRange">
+                                    @Html.AntiForgeryToken() 
+                                    <div class="flex flex-col md:flex-row items-end gap-4">
+                                        <div class="flex-grow">
+                                            <label class="block text-sm font-semibold mb-1 text-green-800">
+                                                Name of New Range
+                                            </label>
+                                            <input type="text"
+                                                   name="NewRangeName"
+                                                   required
+                                                   placeholder="e.g. South Rewari"
+                                                   class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-green-500 focus:outline-none shadow-sm">
+                                        </div>
+                                        <button type="submit"
+                                                class="bg-red-600 text-white px-6 py-2 rounded-lg hover:bg-red-700 transition shadow-md flex items-center gap-2">
+                                            <i class="fas fa-plus"></i> Add Range
+                                        </button>
+                                    </div>
+                                </form>
+                            </td>
+                        </tr>
+                    </tfoot>
+
+
+                </table>
+            </div>
+        </div>
+
+    </div>
+    </main>
+     
+
+</body>
+</html>

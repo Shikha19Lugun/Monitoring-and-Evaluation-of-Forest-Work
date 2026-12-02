@@ -1,0 +1,645 @@
+﻿@{
+    ViewData["Title"] = "Site Map";
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Site Map--- NEW</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@@turf/turf@@6/turf.min.js"></script>
+    <style>
+        #mapWrapper {
+            position: relative;
+        }
+
+        #map {
+            height: 720px;
+            width: 100%;
+        }
+
+        /* ✅ State / District / Range / Block / Beat filter panel */
+        #controls {
+            position: absolute;
+            z-index: 1000;
+            top: 10px;
+            left: 50px;
+            background: white;
+            padding: 12px 15px;
+            border-radius: 6px;
+            box-shadow: 0 0 8px rgba(0,0,0,0.3);
+            font-family: Arial, sans-serif;
+        }
+
+            #controls label {
+                font-weight: bold;
+                display: block;
+                margin-bottom: 4px;
+            }
+
+            #controls select {
+                width: 200px;
+                padding: 4px;
+                margin-bottom: 10px;
+            }
+
+                #controls select:disabled {
+                    background: #eee;
+                    color: #999;
+                }
+    </style>
+</head>
+<body>
+
+    <div id="mapWrapper">
+        <div id="controls">
+            <label for="stateSelect">State</label>
+            <select id="stateSelect">
+                <option value="Haryana">Haryana</option>
+            </select>
+
+            <label for="districtSelect">District</label>
+            <select id="districtSelect">
+                <option value="">-- All Districts --</option>
+            </select>
+
+            <label for="rangeSelect">Range</label>
+            <select id="rangeSelect" disabled>
+                <option value="">-- Select District First --</option>
+            </select>
+
+            <label for="blockSelect">Block</label>
+            <select id="blockSelect" disabled>
+                <option value="">-- Select Range First --</option>
+            </select>
+
+            <label for="beatSelect">Beat</label>
+            <select id="beatSelect" disabled>
+                <option value="">-- Select Block First --</option>
+            </select>
+        </div>
+
+        <div id="map"></div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js"></script>
+
+    <script>
+        const map = L.map('map').setView([28.5, 76.5], 7);
+
+        // ✅ Satellite layer (Esri - free, no API key)
+        const satellite = L.tileLayer(
+            'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+            {
+                attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics',
+                maxZoom: 19
+            }
+        );
+
+        // ✅ Street layer (OpenStreetMap)
+        const streets = L.tileLayer(
+            'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+            {
+                attribution: '&copy; OpenStreetMap contributors',
+                maxZoom: 19
+            }
+        );
+
+        satellite.addTo(map);
+
+        // ✅ Division color mapping (reuses your point-color scheme)
+        function getDivisionColor(circle) {
+            switch (circle) {
+                case 'North':   return '#e74c3c';
+                case 'South':   return '#2ecc71';
+                case 'East':    return '#3498db';
+                case 'West':    return '#f39c12';
+                case 'Central': return '#9b59b6';
+                default:        return 'gray';
+            }
+        }
+
+        // ✅ Divisions polygon layer (colored fill, from your existing division.geojson)
+        let divisionsLayer = L.geoJSON(null, {
+            style: function (feature) {
+                const circle = feature.properties.Circle || feature.properties.circle;
+                return {
+                    color: '#ffffff',
+                    weight: 2,
+                    fillColor: getDivisionColor(circle),
+                    fillOpacity: 0.25
+                };
+            },
+            interactive: false
+        });
+
+        // ✅ Site polygons layer (4-corner boundary per SiteId)
+        let sitePolygonsLayer = L.geoJSON(null, {
+            style: function (feature) {
+                return {
+                    color: '#ff0000',
+                    weight: 3,
+                    fillColor: '#00ffff',
+                    fillOpacity: 0.15
+                };
+            },
+            interactive: false
+        });
+
+        fetch('/data/division.geojson')
+            .then(res => res.json())
+            .then(data => {
+                divisionsLayer.addData(data);
+                divisionsLayer.addTo(map);
+                map.fitBounds(divisionsLayer.getBounds());
+            })
+            .catch(err => console.error('Error loading divisions:', err));
+
+        // ✅ Layer toggle control (top-right corner)
+        L.control.layers(
+            {
+                "🛰️ Satellite": satellite,
+                "🗺️ Street Map": streets
+            },
+            {
+                "🗺️ Divisions": divisionsLayer,
+                "📍 Site Boundaries": sitePolygonsLayer
+            }
+        ).addTo(map);
+
+        function getColor(direction) {
+            switch (direction) {
+                case 'North': return '#e74c3c';
+                case 'South': return '#2ecc71';
+                case 'East':  return '#3498db';
+                case 'West':  return '#f39c12';
+                default:      return 'gray';
+            }
+        }
+
+        // Define this ONCE, outside/above the fetch call
+        const siteLayerGroup = L.layerGroup().addTo(map);
+
+        // =====================================================================
+        // ✅ State that persists across dropdown interactions (from test2)
+        // =====================================================================
+        var districtLayersByName = {};   // { "Ambala": L.layer, ... } - district boundaries, always on map
+        var markersByPoint = [];         // [{ marker, point: {latitude, longitude} }, ...] - plantation markers
+
+        var rangeData = null;            // raw GeoJSON FeatureCollection
+        var blockData = null;
+        var beatData = null;
+
+        // The single boundary layer for whatever the deepest selected
+        // level is (Range, Block, or Beat). Replaced each time the
+        // selection changes; removed when falling back to district-only.
+        var currentBoundaryLayer = null;
+
+        // =======================
+        // File paths - update these to match where you actually place
+        // the files under wwwroot on your server.
+        // =======================
+        var DISTRICT_GEOJSON_PATH = '/data/Division_4326.geojson';
+        var RANGE_GEOJSON_PATH = '/data/Range.geojson';
+        var BLOCK_GEOJSON_PATH = '/data/Block.geojson';
+        var BEAT_GEOJSON_PATH = '/data/Beat.geojson';
+
+        // =======================
+        // Generic helpers (from test2)
+        // =======================
+        function fetchGeoJson(path, label) {
+            return fetch(path)
+                .then(function (response) {
+                    console.log(label + ' fetch status:', response.status, response.statusText);
+                    if (!response.ok) {
+                        throw new Error('HTTP ' + response.status + ' while fetching ' + path);
+                    }
+                    return response.json();
+                })
+                .catch(function (error) {
+                    console.error('Failed to load ' + label + ':', error);
+                    alert('Could not load ' + label + ': ' + error.message);
+                    return null;
+                });
+        }
+
+        function uniqueValues(featureCollection, matchFn, propName) {
+            var set = new Set();
+            if (!featureCollection) return [];
+
+            featureCollection.features.forEach(function (ft) {
+                if (matchFn(ft.properties)) {
+                    var v = ft.properties[propName];
+                    if (v) set.add(v.trim());
+                }
+            });
+            return Array.from(set).sort();
+        }
+
+        function fillSelect(selectId, values, placeholder) {
+            var select = document.getElementById(selectId);
+            select.innerHTML = '<option value="">' + placeholder + '</option>';
+
+            values.forEach(function (name) {
+                var opt = document.createElement('option');
+                opt.value = name;
+                opt.textContent = name;
+                select.appendChild(opt);
+            });
+
+            select.disabled = values.length === 0;
+        }
+
+        function resetSelect(selectId, placeholder) {
+            var select = document.getElementById(selectId);
+            select.innerHTML = '<option value="">' + placeholder + '</option>';
+            select.disabled = true;
+        }
+
+        // Brings every currently-visible plantation marker to the front
+        // of the map's stacking order, so boundary polygons drawn on top
+        // of them (district / range / block / beat) never intercept clicks.
+        function bringMarkersToFront() {
+            markersByPoint.forEach(function (item) {
+                if (siteLayerGroup.hasLayer(item.marker)) item.marker.bringToFront();
+            });
+        }
+
+        // Filters plantation markers to only those inside the given
+        // Leaflet layer's polygon(s). Reusable at every drill-down level.
+        function filterMarkersByLayer(layer) {
+            if (!layer) return;
+
+            var geo = layer.toGeoJSON();
+            var features = geo.type === 'FeatureCollection' ? geo.features : [geo];
+
+            markersByPoint.forEach(function (item) {
+                var pt = turf.point([item.point.longitude, item.point.latitude]);
+                var inside = false;
+
+                features.forEach(function (feature) {
+                    if (feature.geometry &&
+                        (feature.geometry.type === 'Polygon' || feature.geometry.type === 'MultiPolygon') &&
+                        turf.booleanPointInPolygon(pt, feature)) {
+                        inside = true;
+                    }
+                });
+
+                if (inside) {
+                    if (!siteLayerGroup.hasLayer(item.marker)) item.marker.addTo(siteLayerGroup);
+                } else {
+                    if (siteLayerGroup.hasLayer(item.marker)) siteLayerGroup.removeLayer(item.marker);
+                }
+            });
+
+            // Make sure markers stay clickable above any boundary layer.
+            bringMarkersToFront();
+        }
+
+        function showAllMarkers() {
+            markersByPoint.forEach(function (item) {
+                if (!siteLayerGroup.hasLayer(item.marker)) item.marker.addTo(siteLayerGroup);
+            });
+            bringMarkersToFront();
+        }
+
+        // Draws a fine-grained boundary (Range/Block/Beat) on top of the
+        // map from a list of matching GeoJSON features, replacing
+        // whatever fine-grained boundary was drawn before.
+        function drawBoundary(features) {
+            if (currentBoundaryLayer) {
+                map.removeLayer(currentBoundaryLayer);
+                currentBoundaryLayer = null;
+            }
+
+            if (!features || features.length === 0) return null;
+
+            var fc = { type: 'FeatureCollection', features: features };
+
+            currentBoundaryLayer = L.geoJson(fc, {
+                style: function () {
+                    return { color: 'blue', weight: 3, fillOpacity: 0 };
+                },
+                // Non-interactive so its transparent fill never swallows clicks
+                // meant for plantation markers underneath/around it.
+                interactive: false
+            }).addTo(map);
+
+            map.fitBounds(currentBoundaryLayer.getBounds());
+            filterMarkersByLayer(currentBoundaryLayer);
+
+            return currentBoundaryLayer;
+        }
+
+        function clearFineBoundary() {
+            if (currentBoundaryLayer) {
+                map.removeLayer(currentBoundaryLayer);
+                currentBoundaryLayer = null;
+            }
+        }
+
+        // =======================
+        // Load District boundaries (GeoJSON) - always shown, also
+        // populates the District dropdown.
+        // =======================
+        fetchGeoJson(DISTRICT_GEOJSON_PATH, 'district boundaries').then(function (geojsonData) {
+            if (!geojsonData) return;
+
+            console.log('District feature count:', geojsonData.features.length);
+
+            var districtGeoJsonLayer = L.geoJson(geojsonData, {
+                style: function () {
+                    return { color: 'red', weight: 2, fillOpacity: 0 };
+                },
+                interactive: false
+            }).addTo(map);
+
+            districtGeoJsonLayer.eachLayer(function (layer) {
+                var props = layer.feature ? layer.feature.properties : {};
+                var districtName = props.Division || props.division;
+
+                if (districtName) {
+                    districtName = districtName.trim();
+                    districtLayersByName[districtName] = layer;
+                } else {
+                    console.warn('No Division property on this feature:', props);
+                }
+            });
+
+            console.log('Districts found:', Object.keys(districtLayersByName));
+            fillSelect('districtSelect', Object.keys(districtLayersByName).sort(), '-- All Districts --');
+        });
+
+        // =======================
+        // Preload Range / Block / Beat data (not drawn yet - only used
+        // to populate dropdowns and to draw the selected shape on demand)
+        // =======================
+        fetchGeoJson(RANGE_GEOJSON_PATH, 'range boundaries').then(function (data) { rangeData = data; });
+        fetchGeoJson(BLOCK_GEOJSON_PATH, 'block boundaries').then(function (data) { blockData = data; });
+        fetchGeoJson(BEAT_GEOJSON_PATH, 'beat boundaries').then(function (data) { beatData = data; });
+
+        // =====================================================================
+        // ✅ Load site points/markers (your existing grouped-by-site,
+        // carousel-style popup logic — unchanged) and track each marker
+        // in markersByPoint so the dropdowns above can filter them.
+        // =====================================================================
+        fetch('/api/map/points')
+            .then(response => response.json())
+            .then(points => {
+                siteLayerGroup.clearLayers();
+                markersByPoint = [];
+
+                if (!points || points.length === 0) {
+                    console.warn("No points returned from the API.");
+                    return;
+                }
+
+                const grouped = {};
+                points.forEach(p => {
+                    let sId = p.SiteId !== undefined ? p.SiteId : p.siteId;
+                    if (sId === undefined || sId === null || sId === '') {
+                        console.warn('Point missing SiteId, skipping:', p);
+                        return;
+                    }
+                    sId = String(sId).trim();
+                    if (!grouped[sId]) grouped[sId] = [];
+                    grouped[sId].push(p);
+                });
+
+                const allLatLngs = [];
+
+                Object.keys(grouped).forEach(siteId => {
+                    let sitePoints = grouped[siteId];
+
+                    // STEP: SORT points by direction so polygon draws in correct order
+                    const directionOrder = { 'North': 0, 'East': 1, 'South': 2, 'West': 3 };
+                    sitePoints.sort((a, b) => {
+                        const dirA = a.Direction || a.direction || 'Unknown';
+                        const dirB = b.Direction || b.direction || 'Unknown';
+                        return (directionOrder[dirA] ?? 99) - (directionOrder[dirB] ?? 99);
+                    });
+
+                    const imagesHtml = sitePoints.map(p => {
+                        const displayUrl = p.ImageName || p.imageName || '/images/default-placeholder.jpg';
+                        const currentDir = p.Direction || p.direction || 'Unknown';
+                        return `
+                            <div class="site-image-block" style="margin-bottom: 12px;">
+                                <small style="color:gray; font-weight:bold; text-transform:uppercase;">${currentDir} Direction</small><br>
+                                <img src="${displayUrl}"
+                                     referrerpolicy="no-referrer"
+                                     style="width:220px; height:140px; object-fit:cover; border-radius:4px; border:1px solid #ccc; margin-top:4px;"
+                                     onerror="this.src='/images/default-placeholder.jpg'" />
+                            </div>
+                        `;
+                    }).join('');
+
+                    const siteLatLngs = [];
+
+                    sitePoints.forEach(p => {
+                        const lat = p.Latitude !== undefined ? p.Latitude : p.latitude;
+                        const lng = p.Longitude !== undefined ? p.Longitude : p.longitude;
+                        if (lat === undefined || lng === undefined) return;
+
+                        const direction = p.Direction || p.direction || 'Unknown';
+                        siteLatLngs.push([lat, lng]);
+                        allLatLngs.push([lat, lng]);
+
+                        const totalPlantations = p.NoOfPlanationDone !== undefined
+                            ? p.NoOfPlanationDone
+                            : (p.noOfPlanationDone !== undefined ? p.noOfPlanationDone : 0);
+
+                        const popupHtml = `
+                            <div class="site-popup" style="max-height: 350px; overflow-y: auto; padding-right: 5px;">
+                                <b>Site ID:</b> ${p.SiteId || p.siteId}<br>
+                                <b>Site Name:</b> ${p.SiteName || p.siteName || '-'}<br>
+                                <b>Direction:</b> ${direction}<br>
+                                <b>Date:</b> ${p.PlantationDate || p.plantationDate || '-'}<br>
+                                <b>Landmark:</b> ${p.Landmark || p.landmark || '-'}<br>
+                                <b>No. of Plantations Done:</b> ${totalPlantations}<br>
+                                <hr style="border:0; border-top:1px solid #eee; margin:10px 0;">
+                                ${imagesHtml}
+                            </div>
+                        `;
+
+                        const marker = L.circleMarker([lat, lng], {
+                            radius: 7,
+                            fillColor: getColor(direction),
+                            color: '#8B0000',
+                            weight: 1,
+                            opacity: 1,
+                            fillOpacity: 1
+                        })
+                        .bindPopup(popupHtml, { maxWidth: 260 })
+                        .addTo(siteLayerGroup);
+
+                        // ✅ Track this marker so the dropdown filters can show/hide it
+                        markersByPoint.push({ marker: marker, point: { latitude: lat, longitude: lng } });
+                    });
+
+                    // STEP: POLYGON instead of polyline
+                    if (siteLatLngs.length >= 3) {
+                        L.polygon(siteLatLngs, {
+                            color: '#3388ff',
+                            weight: 2,
+                            fillColor: '#3388ff',
+                            fillOpacity: 0.15,
+                            dashArray: '4, 6'
+                        }).addTo(siteLayerGroup);
+                    } else if (siteLatLngs.length === 2) {
+                        L.polyline(siteLatLngs, {
+                            color: '#3388ff',
+                            weight: 2,
+                            opacity: 0.7,
+                            dashArray: '4, 6'
+                        }).addTo(siteLayerGroup);
+                    }
+                });
+
+                if (allLatLngs.length) map.fitBounds(allLatLngs);
+
+                // Make sure markers are clickable above the district layer
+                // that was drawn earlier (its fetch may resolve before this).
+                bringMarkersToFront();
+            })
+            .catch(err => console.error('Error loading points:', err));
+
+        // =======================
+        // District dropdown behaviour
+        // =======================
+        document.getElementById('districtSelect').addEventListener('change', function (e) {
+            var district = e.target.value;
+
+            // Reset everything below district level
+            clearFineBoundary();
+            resetSelect('rangeSelect', '-- Select District First --');
+            resetSelect('blockSelect', '-- Select Range First --');
+            resetSelect('beatSelect', '-- Select Block First --');
+
+            if (!district) {
+                showAllDistricts();
+                showAllMarkers();
+                return;
+            }
+
+            showOnlyDistrict(district);
+
+            var ranges = uniqueValues(rangeData, function (p) { return p.Division === district; }, 'Range');
+            fillSelect('rangeSelect', ranges, '-- All Ranges --');
+        });
+
+        function showAllDistricts() {
+            Object.values(districtLayersByName).forEach(function (layer) {
+                if (!map.hasLayer(layer)) layer.addTo(map);
+                layer.setStyle({ color: 'red', weight: 2, fillOpacity: 0 });
+            });
+
+            map.setView([29.0588, 76.0856], 7);
+        }
+
+        function showOnlyDistrict(districtName) {
+            var selectedLayer = districtLayersByName[districtName];
+            if (!selectedLayer) return;
+
+            Object.keys(districtLayersByName).forEach(function (name) {
+                var layer = districtLayersByName[name];
+                if (name === districtName) {
+                    if (!map.hasLayer(layer)) layer.addTo(map);
+                    layer.setStyle({ color: 'red', weight: 2, fillOpacity: 0 });
+                } else {
+                    if (map.hasLayer(layer)) map.removeLayer(layer);
+                }
+            });
+
+            map.fitBounds(selectedLayer.getBounds());
+            filterMarkersByLayer(selectedLayer);
+        }
+
+        // =======================
+        // Range dropdown behaviour
+        // =======================
+        document.getElementById('rangeSelect').addEventListener('change', function (e) {
+            var district = document.getElementById('districtSelect').value;
+            var range = e.target.value;
+
+            resetSelect('blockSelect', '-- Select Range First --');
+            resetSelect('beatSelect', '-- Select Block First --');
+
+            if (!range) {
+                clearFineBoundary();
+                filterMarkersByLayer(districtLayersByName[district]);
+                return;
+            }
+
+            var features = rangeData.features.filter(function (ft) {
+                return ft.properties.Division === district && ft.properties.Range === range;
+            });
+            drawBoundary(features);
+
+            var blocks = uniqueValues(blockData, function (p) {
+                return p.Division === district && p.Range === range;
+            }, 'Block');
+            fillSelect('blockSelect', blocks, '-- All Blocks --');
+        });
+
+        // =======================
+        // Block dropdown behaviour
+        // =======================
+        document.getElementById('blockSelect').addEventListener('change', function (e) {
+            var district = document.getElementById('districtSelect').value;
+            var range = document.getElementById('rangeSelect').value;
+            var block = e.target.value;
+
+            resetSelect('beatSelect', '-- Select Block First --');
+
+            if (!block) {
+                var rangeFeatures = rangeData.features.filter(function (ft) {
+                    return ft.properties.Division === district && ft.properties.Range === range;
+                });
+                drawBoundary(rangeFeatures);
+                return;
+            }
+
+            var features = blockData.features.filter(function (ft) {
+                return ft.properties.Division === district &&
+                    ft.properties.Range === range &&
+                    ft.properties.Block === block;
+            });
+            drawBoundary(features);
+
+            var beats = uniqueValues(beatData, function (p) {
+                return p.Division === district && p.Range === range && p.Block === block;
+            }, 'Beat');
+            fillSelect('beatSelect', beats, '-- All Beats --');
+        });
+
+        // =======================
+        // Beat dropdown behaviour
+        // =======================
+        document.getElementById('beatSelect').addEventListener('change', function (e) {
+            var district = document.getElementById('districtSelect').value;
+            var range = document.getElementById('rangeSelect').value;
+            var block = document.getElementById('blockSelect').value;
+            var beat = e.target.value;
+
+            if (!beat) {
+                var blockFeatures = blockData.features.filter(function (ft) {
+                    return ft.properties.Division === district &&
+                        ft.properties.Range === range &&
+                        ft.properties.Block === block;
+                });
+                drawBoundary(blockFeatures);
+                return;
+            }
+
+            var features = beatData.features.filter(function (ft) {
+                return ft.properties.Division === district &&
+                    ft.properties.Range === range &&
+                    ft.properties.Block === block &&
+                    ft.properties.Beat === beat;
+            });
+            drawBoundary(features);
+        });
+    </script>
+
+</body>
+</html>

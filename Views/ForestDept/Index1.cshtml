@@ -1,0 +1,1021 @@
+﻿@* @model ForestDeptNew.Models.ForestDept
+
+
+@{
+    Layout = null; // This tells ASP.NET not to use the default Header/Footer
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Forest Dept Monitoring & Evaluation</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body>
+    <div class="flex flex-col min-h-screen bg-[#2d340c] bg-[url('f3.png')] bg-cover bg-center font-sans">
+
+       
+
+        <header class="w-full bg-white border-b-4 border-green-600 shadow-sm px-6 py-4">
+            <div class="flex flex-col md:flex-row items-center justify-between max-w-7xl mx-auto">
+                <div class="flex items-center space-x-4">
+                    <div class="w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center overflow-hidden">
+                        <img src="~/images/emblem2.png"
+                             alt="State Emblem"
+                             class="w-full h-full object-cover" />
+                    </div>
+
+                    <div>
+                        <h1 class="text-3xl font-serif text-[#7d3c15] text-center">Monitoring & Evaluation of Works</h1>
+                        <p class="text-green-700 font-semibold text-sm">Forest Department, Govt. of Haryana</p>
+                    </div>
+                </div>
+                <nav class="mt-4 md:mt-0">
+                    <ul class="flex space-x-6 font-medium text-gray-600">
+                        <li><a href="#" class="hover:text-green-600 transition">Home</a></li>
+                        <li><a href="/ForestDept/Index" class="text-green-600 border-b-2 border-green-600">Login</a></li>
+                        <li><a href="/ForestDept/Range" class="hover:text-green-600 transition">Edit Range</a></li>
+                        <li><a href="/ForestDept/AddAPO" class="hover:text-green-600 transition">Add APO Data</a></li>
+                        <li><a href="/ForestDept/AddSMC" class="hover:text-green-600 transition">Add SMC Data</a></li>
+
+                    </ul>
+                </nav>
+            </div>
+        </header>
+
+        <br />
+
+        <div class="w-full mx-auto px-6 md:px-12 pt-6 pb-0 text-justify">
+            <h2 class="text-4xl md:text-5xl font-bold text-white mb-4 leading-tight">
+                Elevating Forest Management Through Data-Driven Oversight
+            </h2>
+            <p class="text-xl md:text-2xl font-bold text-white mb-4 leading-tight">
+                Our platform is built on the pillars of transparency, precision, and sustainability.
+                By integrating advanced analytical tools with specialized timber trade specifications,
+                we ensure that every hectare of reforestation is not only accounted for but optimized
+                for its maximum ecological and economic potential. Here, we don't just
+                track trees; we secure the future of global forest capital.
+            </p>
+        </div>
+
+        <div class="container mx-auto px-6 md:px-12 pt-0 pb-2">
+            <div class="banner-container position-relative mt-2">
+                <div class="main-image-clip" style="border-radius: 50px; overflow: hidden;">
+                    <img src="~/images/forestnew1.png" class="w-full h-auto" alt="Forest">
+                </div>
+            </div>
+        </div>
+
+        <div class="w-full mx-auto px-6 md:px-12 pt-6 pb-2 text-justify">
+            <section class="bg-[#2d340c] py-16 px-6 font-sans">
+                <div class="text-center mb-16">
+                    <h2 class="text-white text-3xl font-bold mb-2">Special Services</h2>
+                    <p class="text-white text-xl md:text-2xl  mx-auto text-sm">
+                        The Forest Department provides a wide range of essential services aimed at protecting the environment, managing natural resources, and supporting local communities.
+                    </p>
+                </div>
+
+                <div class="w-full mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+
+                    <div class="group relative">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-16 h-16 bg-white rounded-lg flex items-center justify-center transition-all duration-300 group-hover:bg-[#76ba43] group-hover:scale-110 cursor-pointer shadow-lg">
+                                <i class="fa-solid fa-camera text-2xl text-black group-hover:text-white"></i>
+                            </div>
+                            <span class="text-5xl font-bold text-white select-none">01</span>
+                        </div>
+                        <h3 class="text-white text-xl font-bold mb-2">Enhanced Transparency </h3>
+                        <p class="font-medium text-white">
+                            By using digital records and visual data, the department makes its activities clear and easy to verify.
+                            This ensures every forestry project is tracked openly, promoting higher levels of public and internal accountability.
+                        </p>
+                    </div>
+
+                    <div class="group relative">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-16 h-16 bg-white rounded-lg flex items-center justify-center transition-all duration-300 group-hover:bg-[#76ba43] group-hover:scale-110 cursor-pointer shadow-lg">
+                                <i class="fa-solid fa-utensils text-2xl text-black group-hover:text-white"></i>
+                            </div>
+                            <span class="text-5xl font-bold text-white">02</span>
+                        </div>
+                        <h3 class="text-white text-xl font-bold mb-2">Informed Decision-Making</h3>
+                        <p class="font-medium text-white">
+                            Advanced insights and predictive tools help managers understand forest trends before taking action.
+                            This data-driven approach ensures that management strategies are based on facts rather than guesswork.
+                        </p>
+                    </div>
+
+                    <div class="group relative">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-16 h-16 bg-white rounded-lg flex items-center justify-center transition-all duration-300 group-hover:bg-[#76ba43] group-hover:scale-110 cursor-pointer shadow-lg">
+                                <i class="fa-solid fa-wifi text-2xl text-black group-hover:text-white"></i>
+                            </div>
+                            <span class="text-5xl font-bold text-white">03</span>
+                        </div>
+                        <h3 class="text-white text-xl font-bold mb-2">Sustainable Practices</h3>
+                        <p class="font-medium text-white">
+                            Using precise data allows the department to choose the best locations and methods for new plantations.
+                            These smart choices reduce environmental waste and ensure that reforestation efforts thrive for generations.
+                        </p>
+                    </div>
+
+                    <div class="group relative">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-16 h-16 bg-white rounded-lg flex items-center justify-center transition-all duration-300 group-hover:bg-[#76ba43] group-hover:scale-110 cursor-pointer shadow-lg">
+                                <i class="fa-solid fa-trophy text-2xl text-black group-hover:text-white"></i>
+                            </div>
+                            <span class="text-5xl font-bold text-white">04</span>
+                        </div>
+                        <h3 class="text-white text-xl font-bold mb-2">Community Engagement</h3>
+                        <p class="font-medium text-white">
+                            The platform provides a central hub where citizens and stakeholders can view and support local greening projects.
+                            By making information accessible, it encourages people to actively participate in and contribute to forest conservation.
+                        </p>
+                    </div>
+
+                </div>
+            </section>
+        </div>
+
+
+        <section class="bg-[#2d340c] py-20 px-6">
+            <div class="text-center mb-12">
+                <h2 class="text-white text-4xl font-bold mb-4">Expected Outcomes</h2>
+                <p class="text-gray-400 max-w-2xl mx-auto text-sm">
+                    The expected outcomes of the Forest Department's special services are focused on achieving ecological stability, economic resilience, and social welfare.
+                </p>
+            </div>
+
+            <div class="container mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
+
+                <div class="group relative overflow-hidden rounded-[40px] cursor-pointer shadow-2xl transition-all duration-500 hover:-translate-y-2">
+                    <img src="~/images/tree1.jpg" class="w-full h-[400px] object-cover transition-transform duration-700 group-hover:scale-110" alt="Tiger">
+
+                    <div class="absolute bottom-0 left-0 w-[90%] bg-white rounded-tr-[50px] p-6 pr-10">
+                        <h3 class="text-black font-bold text-xl mb-1">Enhanced Forest Cover</h3>
+                        <p class="text-gray-600 text-xs mb-4">Sustained efforts in afforestation and reforestation aim to reach the national goal of 33% forest cover</p>
+
+                    </div>
+                </div>
+
+                <div class="group relative overflow-hidden rounded-[40px] cursor-pointer shadow-2xl transition-all duration-500 hover:-translate-y-2">
+                    <img src="~/images/tree2.jpeg" class="w-full h-[400px] object-cover transition-transform duration-700 group-hover:scale-110" alt="Giraffe">
+
+                    <div class="absolute bottom-0 left-0 w-[90%] bg-[#76ba43] rounded-tr-[50px] p-6 pr-10">
+                        <h3 class="text-white font-bold text-xl mb-1">Data Visualization Graphs</h3>
+                        <p class="text-white/90 text-xs mb-4">The visualization highlights the projected impact of specialized forest services compared to current baselines.</p>
+                    </div>
+                </div>
+
+                <div class="group relative overflow-hidden rounded-[40px] cursor-pointer shadow-2xl transition-all duration-500 hover:-translate-y-2">
+                    <img src="~/images/tree3.jpg" class="w-full h-[400px] object-cover transition-transform duration-700 group-hover:scale-110" alt="Deer">
+
+                    <div class="absolute bottom-0 left-0 w-[90%] bg-white rounded-tr-[50px] p-6 pr-10">
+                        <h3 class="text-black font-bold text-xl mb-1">Community Health & Wellbeing</h3>
+                        <p class="text-gray-600 text-xs mb-4">Urban forestry and eco-tourism provide recreational spaces that reduce air pollution and improve the health of citizens</p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+
+        <footer class="w-full bg-white py-6 px-6">
+            <div class="flex flex-col md:flex-row justify-between items-center text-xs max-w-7xl mx-auto">
+                <p><span class="text-black font-semibold">Website Content Managed by Department of Haryana</span></p>
+                <p class="mt-3 md:mt-0"> <span class="text-black font-semibold">Designed and Developed by C-DAC, Mohali</span></p>
+            </div>
+        </footer>
+
+    </div>
+</body>
+</html> *@
+
+@model ForestDeptNew.Models.ForestDept
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forest Department – Monitoring & Evaluation | Govt. of Haryana</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --forest-dark: #1a2a0a;
+            --forest-mid: #2d4a12;
+            --forest-green: #3a6b1a;
+            --leaf-green: #5d9e2f;
+            --lime-accent: #8cc43e;
+            --gold: #c9a227;
+            --cream: #f5f0e8;
+            --white: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background-color: #2d340c;
+            color: var(--white);
+        }
+
+        /* ─── HEADER ─── */
+        .site-header {
+            background: linear-gradient(135deg, #fff 0%, #f0f5e8 100%);
+            border-bottom: 4px solid var(--leaf-green);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.18);
+        }
+
+        .header-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .emblem-ring {
+            width: 64px;
+            height: 64px;
+            /* border-radius: 50%;
+            border: 3px solid var(--leaf-green); */
+            overflow: hidden;
+            background: #e8f0d8;
+            flex-shrink: 0;
+        }
+
+            .emblem-ring img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+
+        .brand-text h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            color: #3a2a0a;
+            line-height: 1.2;
+        }
+
+        .brand-text p {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--forest-green);
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        /* Tri-color stripe under brand */
+        .tricolor {
+            display: flex;
+            height: 3px;
+            width: 100%;
+            margin-top: 4px;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+            .tricolor span:nth-child(1) {
+                flex: 1;
+                background: #ff9933;
+            }
+
+            .tricolor span:nth-child(2) {
+                flex: 1;
+                background: #ffffff;
+                border-top: 1px solid #ccc;
+                border-bottom: 1px solid #ccc;
+            }
+
+            .tricolor span:nth-child(3) {
+                flex: 1;
+                background: #138808;
+            }
+
+        /* Nav */
+        .main-nav ul {
+            list-style: none;
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+
+        .main-nav a {
+            display: block;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #3a3a3a;
+            text-decoration: none;
+            transition: all 0.2s;
+            letter-spacing: 0.01em;
+        }
+
+            .main-nav a:hover {
+                background: var(--leaf-green);
+                color: white;
+            }
+
+            .main-nav a.active {
+                background: var(--forest-green);
+                color: white;
+            }
+
+        /* ─── HERO ─── */
+        .hero {
+            position: relative;
+            min-height: 60vh;
+            display: flex;
+            align-items: flex-end; /* ← was center, caused bottom gap */
+            overflow: hidden;
+            padding-bottom: 0;
+        }
+
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            background-image: url('f3.png');
+            background-size: cover;
+            background-position: center;
+            filter: brightness(0.4);
+            padding-bottom: 0;
+        }
+
+            /* Subtle leaf-vein texture overlay */
+            .hero-bg::after {
+                content: '';
+                position: absolute;
+                inset: 0;
+                /* background: linear-gradient( 160deg, rgba(26,42,10,0.7) 0%, rgba(45,74,18,0.3) 60%, rgba(26,42,10,0.85) 100% ); */
+            }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 80px 40px 0 40px; /* ← 0 at bottom */
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+            width: 100%;
+        }
+
+        .hero-left {
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(140,196,62,0.15);
+            border: 1px solid rgba(140,196,62,0.4);
+            color: var(--lime-accent);
+            padding: 6px 14px;
+            border-radius: 100px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+            .badge i {
+                font-size: 0.7rem;
+            }
+
+        .hero-left h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.4rem;
+            line-height: 1.15;
+            color: white;
+            margin-bottom: 24px;
+        }
+
+            .hero-left h2 span {
+                color: var(--lime-accent);
+            }
+
+        .hero-left p {
+            font-size: 1rem;
+            line-height: 1.8;
+            color: rgba(255,255,255,0.78);
+            margin-bottom: 36px;
+            max-width: 520px;
+        }
+
+        .hero-cta {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary {
+            padding: 14px 28px;
+            background: var(--leaf-green);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.25s;
+            cursor: pointer;
+        }
+
+            .btn-primary:hover {
+                background: var(--lime-accent);
+                transform: translateY(-2px);
+                box-shadow: 0 8px 24px rgba(93,158,47,0.4);
+            }
+
+        .btn-outline {
+            padding: 14px 28px;
+            background: transparent;
+            color: white;
+            border: 1.5px solid rgba(255,255,255,0.4);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.25s;
+        }
+
+            .btn-outline:hover {
+                border-color: var(--lime-accent);
+                color: var(--lime-accent);
+            }
+
+        /* Stats card */
+        .hero-right {
+        }
+
+        .stats-card {
+            background: rgba(255,255,255,0.06);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 20px;
+            padding: 32px;
+        }
+
+            .stats-card h3 {
+                font-size: 0.75rem;
+                font-weight: 700;
+                letter-spacing: 0.1em;
+                text-transform: uppercase;
+                color: var(--lime-accent);
+                margin-bottom: 24px;
+            }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .stat-item {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 12px;
+            padding: 20px 16px;
+        }
+
+            .stat-item .num {
+                font-family: 'Playfair Display', serif;
+                font-size: 2rem;
+                color: white;
+                line-height: 1;
+                margin-bottom: 4px;
+            }
+
+                .stat-item .num span {
+                    color: var(--lime-accent);
+                }
+
+            .stat-item .lbl {
+                font-size: 0.75rem;
+                color: rgba(255,255,255,0.55);
+                font-weight: 500;
+            }
+
+            .stat-item i {
+                font-size: 1.2rem;
+                color: var(--lime-accent);
+                margin-bottom: 10px;
+                display: block;
+            }
+
+        /* ─── FOREST BANNER IMAGE ─── */
+        .banner-section {
+            padding: 48px 40px 0;
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+            .banner-section img {
+                width: 100%;
+                height: 340px;
+                object-fit: cover;
+                border-radius: 24px;
+                display: block;
+                /* box-shadow: 0 20px 60px rgba(0,0,0,0.5); */
+            }
+
+        /* ─── SERVICES SECTION ─── */
+        .services-section {
+            padding: 80px 40px;
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 52px;
+        }
+
+        .section-label {
+            display: inline-block;
+            background: rgba(140,196,62,0.12);
+            color: var(--lime-accent);
+            border: 1px solid rgba(140,196,62,0.3);
+            padding: 5px 16px;
+            border-radius: 100px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            margin-bottom: 14px;
+        }
+
+        .section-header h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.4rem;
+            color: white;
+            margin-bottom: 12px;
+        }
+
+        .section-header p {
+            font-size: 0.95rem;
+            color: rgba(255,255,255,0.6);
+            max-width: 580px;
+            margin: 0 auto;
+            line-height: 1.7;
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+        }
+
+        .service-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.09);
+            border-radius: 16px;
+            padding: 28px 22px;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .service-card::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 3px;
+                background: linear-gradient(90deg, var(--leaf-green), var(--lime-accent));
+                transform: scaleX(0);
+                transform-origin: left;
+                transition: transform 0.3s;
+            }
+
+            .service-card:hover {
+                background: rgba(93,158,47,0.1);
+                border-color: rgba(140,196,62,0.3);
+                transform: translateY(-4px);
+                box-shadow: 0 16px 40px rgba(0,0,0,0.3);
+            }
+
+                .service-card:hover::before {
+                    transform: scaleX(1);
+                }
+
+        .card-icon {
+            width: 52px;
+            height: 52px;
+            background: rgba(140,196,62,0.12);
+            border: 1px solid rgba(140,196,62,0.25);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+            transition: all 0.3s;
+        }
+
+        .service-card:hover .card-icon {
+            background: var(--leaf-green);
+        }
+
+        .card-icon i {
+            color: var(--lime-accent);
+            font-size: 1.2rem;
+            transition: color 0.3s;
+        }
+
+        .service-card:hover .card-icon i {
+            color: white;
+        }
+
+        .card-number {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            font-weight: 700;
+            color: #ffffff;
+            position: absolute;
+            top: 16px;
+            right: 20px;
+            line-height: 1;
+            user-select: none;
+        }
+
+        .service-card h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        .service-card p {
+            font-size: 0.83rem;
+            color: rgba(255,255,255,0.55);
+            line-height: 1.7;
+        }
+
+        /* ─── OUTCOMES SECTION ─── */
+        .outcomes-section {
+            padding: 80px 40px;
+            background: rgba(0,0,0,0.25);
+        }
+
+        .outcomes-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        .outcomes-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 28px;
+            margin-top: 52px;
+        }
+
+        .outcome-card {
+            border-radius: 24px;
+            overflow: hidden;
+            position: relative;
+            height: 420px;
+            cursor: pointer;
+            transition: transform 0.4s;
+        }
+
+            .outcome-card:hover {
+                transform: translateY(-8px);
+            }
+
+            .outcome-card img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                transition: transform 0.5s;
+            }
+
+            .outcome-card:hover img {
+                transform: scale(1.07);
+            }
+
+        .outcome-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(10,25,5,0.88) 0%, transparent 55%);
+        }
+
+        .outcome-content {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 28px;
+        }
+
+        .outcome-tag {
+            display: inline-block;
+            background: var(--leaf-green);
+            color: white;
+            padding: 3px 10px;
+            border-radius: 100px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .outcome-content h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+            color: white;
+            margin-bottom: 8px;
+        }
+
+        .outcome-content p {
+            font-size: 0.78rem;
+            color: rgba(255,255,255,0.7);
+            line-height: 1.6;
+        }
+
+        /* ─── FOOTER ─── */
+        footer {
+            background: #ffffff;
+            border-top: 1px solid #e0e0e0;
+            padding: 15px 40px;
+        }
+
+        .footer-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+            .footer-inner p {
+                font-size: 0.78rem;
+                color: #555555;
+            }
+
+                .footer-inner p strong {
+                    color: #000000;
+                }
+
+        .footer-divider {
+            width: 1px;
+            height: 28px;
+            background: rgba(255,255,255,0.12);
+        }
+
+        /* ─── RESPONSIVE ─── */
+        @@media (max-width: 1024px) {
+            .services-grid
+
+        {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .outcomes-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .hero-content {
+            grid-template-columns: 1fr;
+            gap: 40px;
+        }
+
+        .hero-left h2 {
+            font-size: 2.4rem;
+        }
+
+        }
+
+        @@media (max-width: 640px) {
+            .services-grid
+
+        {
+            grid-template-columns: 1fr;
+        }
+
+        .outcomes-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .hero-left h2 {
+            font-size: 1.9rem;
+        }
+
+        .services-section, .banner-section {
+            padding-left: 20px;
+            padding-right: 20px;
+        }
+
+        .header-inner {
+            padding: 10px 16px;
+        }
+
+        .main-nav a {
+            padding: 6px 10px;
+            font-size: 0.75rem;
+        }
+
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ═══ HEADER ═══ -->
+    
+
+    <!-- ═══ HERO ═══ -->
+    <section class="hero">
+        <div class="hero-bg"></div>
+        <div class="hero-content">
+            <div class="hero-left">
+                <div class="badge">
+                    <i class="fa-solid fa-leaf"></i>
+                    Govt. of Haryana – Official Portal
+                </div>
+                <h2>
+                    Elevating Forest Management Through
+                    <span>Data-Driven</span> Oversight
+                </h2>
+                <p>
+                    Our platform integrates transparency, precision, and sustainability.
+                    By combining advanced analytical tools with specialized forestry data,
+                    we ensure every hectare of reforestation is tracked, optimized, and secured for future generations.
+                </p>
+                <div class="hero-cta">
+                    <a href="/ForestDept/Index" class="btn-primary">
+                        <i class="fa-solid fa-right-to-bracket"></i>
+                        Login to Portal
+                    </a>
+                    <a href="#services" class="btn-outline">
+                        <i class="fa-solid fa-circle-info"></i>
+                        Learn More
+                    </a>
+                </div>
+            </div>
+
+            <div class="hero-right">
+                <div class="stats-card">
+                    <h3><i class="fa-solid fa-chart-line" style="margin-right:6px;"></i> Department at a Glance</h3>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <i class="fa-solid fa-tree"></i>
+                            <div class="num">1.6<span>M+</span></div>
+                            <div class="lbl">Trees Planted</div>
+                        </div>
+                        <div class="stat-item">
+                            <i class="fa-solid fa-map"></i>
+                            <div class="num">3.9<span>%</span></div>
+                            <div class="lbl">Forest Cover, Haryana</div>
+                        </div>
+                        <div class="stat-item">
+                            <i class="fa-solid fa-folder-open"></i>
+                            <div class="num">240<span>+</span></div>
+                            <div class="lbl">Active Projects</div>
+                        </div>
+                        <div class="stat-item">
+                            <i class="fa-solid fa-users"></i>
+                            <div class="num">50<span>K+</span></div>
+                            <div class="lbl">Beneficiaries</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ FOREST BANNER IMAGE ═══ -->
+    <div class="container mx-auto px-6 md:px-12 pt-0 pb-2">
+        <div class="banner-container position-relative mt-2">
+            <div class="main-image-clip" style="border-radius: 50px; overflow: hidden;">
+                <img src="~/images/forestnew1.png" class="w-full h-auto" alt="Forest">
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ SERVICES ═══ -->
+    <section class="services-section" id="services">
+        <div class="section-header">
+            <div class="section-label">What We Offer</div>
+            <h2>Special Services</h2>
+            <p>The Forest Department provides essential services aimed at protecting the environment, managing natural resources, and supporting local communities.</p>
+        </div>
+
+        <div class="services-grid">
+            <div class="service-card">
+                <div class="card-number">01</div>
+                <div class="card-icon"><i class="fa-solid fa-camera"></i></div>
+                <h3>Enhanced Transparency</h3>
+                <p>Digital records and visual data make every forestry project easy to track and verify, promoting higher levels of public and internal accountability.</p>
+            </div>
+
+            <div class="service-card">
+                <div class="card-number">02</div>
+                <div class="card-icon"><i class="fa-solid fa-chart-bar"></i></div>
+                <h3>Informed Decision-Making</h3>
+                <p>Advanced insights and predictive tools help managers understand forest trends, ensuring strategies are based on facts rather than guesswork.</p>
+            </div>
+
+            <div class="service-card">
+                <div class="card-number">03</div>
+                <div class="card-icon"><i class="fa-solid fa-seedling"></i></div>
+                <h3>Sustainable Practices</h3>
+                <p>Precise data allows the department to choose the best locations and methods for new plantations, reducing environmental waste and ensuring lasting results.</p>
+            </div>
+
+            <div class="service-card">
+                <div class="card-number">04</div>
+                <div class="card-icon"><i class="fa-solid fa-trophy"></i></div>
+                <h3>Community Engagement</h3>
+                <p>A central hub where citizens and stakeholders can view and support local greening projects, encouraging active participation in forest conservation.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ OUTCOMES ═══ -->
+    <section class="outcomes-section">
+        <div class="outcomes-inner">
+            <div class="section-header">
+                <div class="section-label">Impact</div>
+                <h2>Expected Outcomes</h2>
+                <p>Focused on achieving ecological stability, economic resilience, and social welfare through data-led forest management.</p>
+            </div>
+
+            <div class="outcomes-grid">
+                <div class="outcome-card">
+                    <img src="~/images/tree1.jpg" alt="Enhanced Forest Cover" />
+                    <div class="outcome-overlay"></div>
+                    <div class="outcome-content">
+                        <div class="outcome-tag">Ecology</div>
+                        <h3>Enhanced Forest Cover</h3>
+                        <p>Sustained afforestation and reforestation efforts aim to reach the national goal of 33% forest cover across Haryana.</p>
+                    </div>
+                </div>
+
+                <div class="outcome-card">
+                    <img src="~/images/tree2.jpeg" alt="Data Visualization" />
+                    <div class="outcome-overlay"></div>
+                    <div class="outcome-content">
+                        <div class="outcome-tag">Analytics</div>
+                        <h3>Data Visualization Graphs</h3>
+                        <p>Visualizations highlight the projected impact of specialized forest services compared to current baselines for clear reporting.</p>
+                    </div>
+                </div>
+
+                <div class="outcome-card">
+                    <img src="~/images/tree3.jpg" alt="Community Wellbeing" />
+                    <div class="outcome-overlay"></div>
+                    <div class="outcome-content">
+                        <div class="outcome-tag">Community</div>
+                        <h3>Community Health &amp; Wellbeing</h3>
+                        <p>Urban forestry and eco-tourism provide recreational spaces that reduce air pollution and improve the health of citizens.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+   
+
+</body>
+</html>

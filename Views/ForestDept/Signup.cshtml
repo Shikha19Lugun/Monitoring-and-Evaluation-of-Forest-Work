@@ -1,0 +1,120 @@
+﻿@model ForestDeptNew.Models.SignupViewModel
+
+@* @if (TempData["SuccessMessage"] != null)
+{
+    <div id="success-popup" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:9999; display:flex; align-items:center; justify-content:center;">
+        <div style="background:#fff; border-radius:16px; padding:2rem 2.5rem; text-align:center; max-width:380px; box-shadow:0 8px 32px rgba(0,0,0,0.2);">
+            <div style="width:60px; height:60px; border-radius:50%; background:#d4edda; display:flex; align-items:center; justify-content:center; margin:0 auto 1rem;">
+                <i class="fas fa-check" style="font-size:1.8rem; color:#155724;"></i>
+            </div>
+            <h3 style="color:#155724; margin-bottom:0.5rem;">Success!</h3>
+            <p style="color:#555; font-size:0.9rem; margin-bottom:1.5rem;">@TempData["SuccessMessage"]</p>
+            <button onclick="document.getElementById('success-popup').style.display='none'"
+                    style="background:#2d5a1b; color:#fff; border:none; border-radius:8px; padding:0.6rem 2rem; font-size:0.95rem; font-weight:700; cursor:pointer;">
+                OK
+            </button>
+        </div>
+    </div>
+} *@
+
+@{
+    ViewData["Title"] = "Sign Up";
+}
+
+<div style="min-height:80vh; display:flex; align-items:center; justify-content:center; background:#f0f5e8;">
+    <div style="background:#fff; border-radius:16px; box-shadow:0 8px 32px rgba(45,90,27,0.13); padding:2.5rem 2.8rem; width:100%; max-width:440px;">
+
+        <!-- Header -->
+        <div style="text-align:center; margin-bottom:1.8rem;">
+            <div style="width:60px; height:60px; border-radius:50%; background:#e8f0d8; display:flex; align-items:center; justify-content:center; margin:0 auto 1rem;">
+                <i class="fas fa-user-plus" style="font-size:1.5rem; color:#2d5a1b;"></i>
+            </div>
+            <h2 style="font-family:'Playfair Display',serif; font-size:1.6rem; color:#2d5a1b; margin:0;">Create Account</h2>
+            <p style="font-size:0.82rem; color:#5a6e4a; margin-top:4px;">Forest Department, Govt. of Haryana</p>
+        </div>
+
+        <!-- Success Message -->
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div style="background:#d4edda; color:#155724; border-radius:8px; padding:0.75rem 1rem; margin-bottom:1rem; font-size:0.88rem;">
+                <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
+            </div>
+        }
+
+        <!-- Form -->
+        <form asp-action="Signup" asp-controller="ForestDept" method="post">
+            @Html.AntiForgeryToken()
+
+            <!-- Full Name -->
+            <div style="margin-bottom:1.1rem;">
+                <label style="font-size:0.85rem; font-weight:700; color:#1a2a0e; display:block; margin-bottom:4px;">
+                    Full Name
+                </label>
+                <div style="position:relative;">
+                    <i class="fas fa-user" style="position:absolute; left:12px; top:50%; transform:translateY(-50%); color:#5a6e4a; font-size:0.85rem;"></i>
+                    <input asp-for="FullName" type="text" placeholder="Enter your full name"
+                           style="width:100%; padding:0.6rem 0.85rem 0.6rem 2.2rem; border:1.5px solid #cdd8c0; border-radius:8px; font-size:0.9rem; outline:none; font-family:inherit;" />
+                </div>
+                <span asp-validation-for="FullName" style="color:#c0392b; font-size:0.78rem;"></span>
+            </div>
+
+            <!-- Email -->
+            <div style="margin-bottom:1.1rem;">
+                <label style="font-size:0.85rem; font-weight:700; color:#1a2a0e; display:block; margin-bottom:4px;">
+                    Email Address
+                </label>
+                <div style="position:relative;">
+                    <i class="fas fa-envelope" style="position:absolute; left:12px; top:50%; transform:translateY(-50%); color:#5a6e4a; font-size:0.85rem;"></i>
+                    <input asp-for="Email" type="email" placeholder="Enter your email"
+                           style="width:100%; padding:0.6rem 0.85rem 0.6rem 2.2rem; border:1.5px solid #cdd8c0; border-radius:8px; font-size:0.9rem; outline:none; font-family:inherit;" />
+                </div>
+                <span asp-validation-for="Email" style="color:#c0392b; font-size:0.78rem;"></span>
+            </div>
+
+            <!-- Password -->
+            <div style="margin-bottom:1.1rem;">
+                <label style="font-size:0.85rem; font-weight:700; color:#1a2a0e; display:block; margin-bottom:4px;">
+                    Password
+                </label>
+                <div style="position:relative;">
+                    <i class="fas fa-lock" style="position:absolute; left:12px; top:50%; transform:translateY(-50%); color:#5a6e4a; font-size:0.85rem;"></i>
+                    <input asp-for="Password" type="password" placeholder="Min. 6 characters"
+                           style="width:100%; padding:0.6rem 0.85rem 0.6rem 2.2rem; border:1.5px solid #cdd8c0; border-radius:8px; font-size:0.9rem; outline:none; font-family:inherit;" />
+                </div>
+                <span asp-validation-for="Password" style="color:#c0392b; font-size:0.78rem;"></span>
+            </div>
+
+            <!-- Confirm Password -->
+            <div style="margin-bottom:1.5rem;">
+                <label style="font-size:0.85rem; font-weight:700; color:#1a2a0e; display:block; margin-bottom:4px;">
+                    Confirm Password
+                </label>
+                <div style="position:relative;">
+                    <i class="fas fa-lock" style="position:absolute; left:12px; top:50%; transform:translateY(-50%); color:#5a6e4a; font-size:0.85rem;"></i>
+                    <input asp-for="ConfirmPassword" type="password" placeholder="Re-enter your password"
+                           style="width:100%; padding:0.6rem 0.85rem 0.6rem 2.2rem; border:1.5px solid #cdd8c0; border-radius:8px; font-size:0.9rem; outline:none; font-family:inherit;" />
+                </div>
+                <span asp-validation-for="ConfirmPassword" style="color:#c0392b; font-size:0.78rem;"></span>
+            </div>
+
+            <!-- Submit -->
+            <button type="submit"
+                    style="width:100%; background:#2d5a1b; color:#fff; border:none; border-radius:8px; padding:0.75rem; font-size:1rem; font-weight:700; font-family:inherit; cursor:pointer; transition:background 0.2s;">
+                <i class="fas fa-user-plus"></i> Create Account
+            </button>
+
+            <!-- Login link -->
+            <p style="text-align:center; margin-top:1.2rem; font-size:0.85rem; color:#5a6e4a;">
+                Already have an account?
+                <a href="/ForestDept/Index" style="color:#2d5a1b; font-weight:700; text-decoration:none;">Login here</a>
+            </p>
+        </form>
+
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

@@ -1,0 +1,66 @@
+﻿@model ForestDeptNew.Models.Range
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml"; 
+}
+
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editing Range Name - Forest Dept</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        body {
+            background: linear-gradient(to right,#e8f5e9,#f1f8e9);
+        }
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <main class="flex-shrink-0 items-center justify-center p-6 bg-cover" style="background-image: url('/images/frange.jpg');">
+
+
+    <div class=" min-h-screen flex items-center justify-center p-6">
+        <div class="bg-white shadow-xl rounded-xl w-full max-w-5xl p-6">
+
+<h2 class="text-2xl font-bold mb-4">Edit Range Name</h2>
+
+<form method="post" asp-action="UpdateRange">
+   
+
+    <!-- Hidden field to keep track of WHICH row we are editing -->
+    <input type="hidden" name="Sr_No" value="@Model.Range_id" />
+
+    <div class="mb-4">
+        <label class="block text-sm font-semibold mb-1">New Name for Range</label>
+        <input type="text" name="Name" value="@Model.Range_name" required
+               class="w-full border border-gray-300 rounded-lg px-3 py-2" />
+    </div>
+
+    <button type="submit" class="bg-blue-600 text-white px-6 py-2 rounded-lg">
+        Save Changes
+    </button>
+    <a asp-action="Range" class="ml-4 text-gray-600">Cancel</a>
+</form>
+</<div>
+
+
+</div>
+
+</main>
+
+
+</body>
+</html>

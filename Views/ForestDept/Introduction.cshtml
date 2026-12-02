@@ -1,0 +1,90 @@
+﻿
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+}
+
+
+@{
+    ViewData["Title"] = "Introduction";
+}
+
+<div class="container mx-auto my-10 p-8 bg-white shadow-md rounded-lg border-t-4 border-green-700">
+    <div class="govt-content-area">
+        @if (ViewBag.GovtData != null)
+        {
+            @Html.Raw(ViewBag.GovtData)
+        }
+        else
+        {
+            <p class="text-red-500">Error: Could not load department information.</p>
+        }
+    </div>
+</div>
+
+<style>
+    /* 1. Base Typography */
+    .govt-content-area {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        line-height: 1.8;
+        color: #333;
+    }
+
+        /* 2. Styling the Scraped Heading (h1) */
+        .govt-content-area h1 {
+            font-size: 2.25rem;
+            font-weight: 800;
+            color: #155724; /* Forest Green */
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 0.5rem;
+        }
+
+        /* 3. Styling the Publish Date/Meta Info */
+        .govt-content-area .meta-info {
+            background-color: #f8f9fa;
+            padding: 10px 15px;
+            border-radius: 5px;
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 20px;
+            display: inline-block;
+            border-left: 4px solid #28a745;
+        }
+
+        /* 4. Formatting the Paragraphs */
+        .govt-content-area p {
+            margin-bottom: 1.5rem;
+            text-align: justify;
+            font-size: 1.1rem;
+        }
+
+        /* 5. PDF/Link Styling */
+        .govt-content-area a {
+            color: #1a56db;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.2s;
+        }
+
+            .govt-content-area a:hover {
+                color: #03543f;
+                text-decoration: underline;
+            }
+
+        /* Styling the PDF icon inside the scraped link */
+        .govt-content-area .icon-pdf {
+            display: inline-block;
+            margin-left: 5px;
+            color: #dc3545; /* Red for PDF */
+        }
+
+        /* 6. Fix for any scraped images */
+        .govt-content-area img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            margin: 20px 0;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+</style>

@@ -1,0 +1,1312 @@
+﻿@model ForestDeptNew.Models.ApoViewModel
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <strong>Success!</strong> @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Add APO Data – Monitoring & Evaluation of Works</title>
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:wght@300;400;600;700&display=swap" rel="stylesheet" />
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --green-dark: #2d5a1b;
+            --green-mid: #4a7c2f;
+            --green-light: #e8f0e1;
+            --orange: #c8610a;
+            --gold: #d4a017;
+            --text: #1a2a0e;
+            --muted: #5a6e4a;
+            --white: #ffffff;
+            --border: #cdd8c0;
+            --blue: #1a56db;
+            --blue-h: #1341b0;
+        }
+
+        body {
+            font-family: 'Source Sans 3',sans-serif;
+            background: var(--green-light);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        main {
+            flex: 1;
+            padding: 2rem 1.5rem;
+            max-width: 1300px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* TAB BAR */
+        .tab-bar {
+            display: flex;
+            background: var(--white);
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,.08);
+            overflow: hidden;
+            margin-bottom: 1.8rem;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: .85rem 1rem;
+            border: none;
+            background: transparent;
+            font-family: inherit;
+            font-size: .93rem;
+            font-weight: 600;
+            color: var(--muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: .45rem;
+            border-bottom: 3px solid transparent;
+            transition: all .2s;
+        }
+
+            .tab-btn:hover {
+                background: var(--green-light);
+                color: var(--green-dark);
+            }
+
+            .tab-btn.active {
+                background: var(--green-light);
+                color: var(--green-dark);
+                border-bottom-color: var(--green-dark);
+            }
+
+            .tab-btn svg {
+                width: 17px;
+                height: 17px;
+                stroke: currentColor;
+                fill: none;
+                stroke-width: 2;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+            }
+
+        /* PANELS */
+        .panel {
+            display: none;
+            animation: fadeUp .3s ease both;
+        }
+
+            .panel.active {
+                display: block;
+            }
+
+        @@keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(12px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        /* CARD */
+        .card {
+            background: var(--white);
+            border-radius: 14px;
+            box-shadow: 0 4px 20px rgba(45,90,27,.1);
+            padding: 2.2rem 2.6rem;
+            margin-bottom: 1.8rem;
+        }
+
+        .card-title {
+            font-family: 'Merriweather',serif;
+            font-size: 1.45rem;
+            color: var(--orange);
+            margin-bottom: 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: .65rem;
+        }
+
+            .card-title svg {
+                width: 24px;
+                height: 24px;
+                stroke: var(--green-dark);
+                fill: none;
+                stroke-width: 2;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+            }
+
+        /* INFO PANEL */
+        .info-intro {
+            font-size: .97rem;
+            line-height: 1.75;
+            margin-bottom: 1.5rem;
+            padding: 1rem 1.3rem;
+            background: var(--green-light);
+            border-radius: 10px;
+            border-left: 4px solid var(--green-mid);
+        }
+
+            .info-intro strong {
+                color: var(--green-dark);
+            }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit,minmax(240px,1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .info-card {
+            background: var(--green-light);
+            border-radius: 10px;
+            padding: 1.05rem 1.2rem;
+            border: 1px solid var(--border);
+            transition: box-shadow .2s,transform .2s;
+        }
+
+            .info-card:hover {
+                box-shadow: 0 4px 14px rgba(45,90,27,.12);
+                transform: translateY(-2px);
+            }
+
+        .info-card-title {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+            font-weight: 700;
+            font-size: .91rem;
+            color: var(--green-dark);
+            margin-bottom: .45rem;
+        }
+
+        .dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--orange);
+            flex-shrink: 0;
+        }
+
+        .info-card p {
+            font-size: .84rem;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .ref-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: .85rem;
+        }
+
+            .ref-table th {
+                background: var(--green-dark);
+                color: var(--white);
+                padding: .55rem .9rem;
+                text-align: left;
+                font-weight: 600;
+            }
+
+                .ref-table th:first-child {
+                    border-radius: 8px 0 0 0;
+                }
+
+                .ref-table th:last-child {
+                    border-radius: 0 8px 0 0;
+                }
+
+            .ref-table td {
+                padding: .55rem .9rem;
+                border-bottom: 1px solid var(--border);
+                vertical-align: top;
+            }
+
+            .ref-table tr:last-child td {
+                border-bottom: none;
+            }
+
+            .ref-table tr:nth-child(even) td {
+                background: var(--green-light);
+            }
+
+            .ref-table td:first-child {
+                font-weight: 600;
+                color: var(--green-dark);
+                white-space: nowrap;
+            }
+
+        .info-note {
+            display: flex;
+            gap: .75rem;
+            align-items: flex-start;
+            background: #fff8ec;
+            border: 1px solid #f0c060;
+            border-radius: 10px;
+            padding: .85rem 1.1rem;
+            font-size: .84rem;
+            color: #7a4e00;
+            margin-top: 1.3rem;
+        }
+
+            .info-note svg {
+                flex-shrink: 0;
+                width: 17px;
+                height: 17px;
+                margin-top: 2px;
+            }
+
+        /* FORM */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.2rem 2rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: .35rem;
+        }
+
+            .form-group label {
+                font-size: .86rem;
+                font-weight: 700;
+                color: var(--text);
+            }
+
+            .form-group input, .form-group select {
+                padding: .58rem .85rem;
+                border: 1.5px solid var(--border);
+                border-radius: 7px;
+                font-family: inherit;
+                font-size: .9rem;
+                color: var(--text);
+                background: var(--white);
+                outline: none;
+                transition: border-color .18s,box-shadow .18s;
+                appearance: none;
+                -webkit-appearance: none;
+                background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235a6e4a' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+                background-repeat: no-repeat;
+                background-position: right 12px center;
+            }
+
+            .form-group input {
+                background-image: none;
+            }
+
+                .form-group input:focus, .form-group select:focus {
+                    border-color: var(--green-mid);
+                    box-shadow: 0 0 0 3px rgba(74,124,47,.15);
+                }
+
+        .btn-create {
+            margin-top: 1.6rem;
+            background: var(--blue);
+            color: var(--white);
+            border: none;
+            border-radius: 8px;
+            padding: .7rem 2.2rem;
+            font-size: .97rem;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            transition: background .18s,transform .12s,box-shadow .18s;
+            box-shadow: 0 3px 10px rgba(26,86,219,.28);
+        }
+
+            .btn-create:hover {
+                background: var(--blue-h);
+                transform: translateY(-1px);
+            }
+
+        .cascade-hint {
+            font-size: .76rem;
+            color: var(--muted);
+            font-style: italic;
+            margin-top: .15rem;
+        }
+
+        /* STATS */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit,minmax(150px,1fr));
+            gap: .9rem;
+            margin-bottom: 1.4rem;
+        }
+
+        .stat-card {
+            background: var(--white);
+            border-radius: 10px;
+            padding: .9rem 1.1rem;
+            border: 1px solid var(--border);
+        }
+
+        .stat-val {
+            font-size: 1.55rem;
+            font-weight: 700;
+            color: var(--green-dark);
+        }
+
+        .stat-lbl {
+            font-size: .78rem;
+            color: var(--muted);
+            font-weight: 600;
+            margin-top: .15rem;
+        }
+
+        /* TABLE TOOLBAR */
+        .table-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: .7rem;
+            margin-bottom: 1.1rem;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            gap: .45rem;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            padding: .42rem .75rem;
+            background: var(--white);
+            flex: 1;
+            min-width: 180px;
+        }
+
+            .search-box svg {
+                width: 15px;
+                height: 15px;
+                stroke: var(--muted);
+                fill: none;
+                stroke-width: 2;
+                flex-shrink: 0;
+            }
+
+            .search-box input {
+                border: none;
+                outline: none;
+                font-family: inherit;
+                font-size: .88rem;
+                color: var(--text);
+                width: 100%;
+                background: transparent;
+            }
+
+        .filter-sel {
+            padding: .4rem .7rem;
+            border: 1.5px solid var(--border);
+            border-radius: 7px;
+            font-family: inherit;
+            font-size: .83rem;
+            color: var(--text);
+            background: var(--white);
+            outline: none;
+            cursor: pointer;
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' viewBox='0 0 10 7'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%235a6e4a' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 8px center;
+            padding-right: 24px;
+        }
+
+            .filter-sel:focus {
+                border-color: var(--green-mid);
+            }
+
+        .filter-lbl {
+            font-size: .8rem;
+            font-weight: 600;
+            color: var(--muted);
+            white-space: nowrap;
+        }
+
+        .btn-export {
+            display: flex;
+            align-items: center;
+            gap: .35rem;
+            background: var(--green-dark);
+            color: var(--white);
+            border: none;
+            border-radius: 7px;
+            padding: .42rem .95rem;
+            font-family: inherit;
+            font-size: .83rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background .18s;
+            white-space: nowrap;
+        }
+
+            .btn-export:hover {
+                background: var(--green-mid);
+            }
+
+            .btn-export svg {
+                width: 14px;
+                height: 14px;
+                stroke: currentColor;
+                fill: none;
+                stroke-width: 2;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+            }
+
+        .btn-reset {
+            display: flex;
+            align-items: center;
+            gap: .35rem;
+            background: transparent;
+            color: var(--muted);
+            border: 1.5px solid var(--border);
+            border-radius: 7px;
+            padding: .4rem .85rem;
+            font-family: inherit;
+            font-size: .83rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .18s;
+        }
+
+            .btn-reset:hover {
+                border-color: var(--green-mid);
+                color: var(--green-dark);
+            }
+
+            .btn-reset svg {
+                width: 13px;
+                height: 13px;
+                stroke: currentColor;
+                fill: none;
+                stroke-width: 2;
+                stroke-linecap: round;
+            }
+
+        /* DATA TABLE */
+        .data-table-wrap {
+            overflow-x: auto;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: .86rem;
+        }
+
+            .data-table thead tr {
+                background: var(--green-dark);
+            }
+
+            .data-table th {
+                color: var(--white);
+                padding: .65rem .95rem;
+                text-align: left;
+                font-weight: 600;
+                white-space: nowrap;
+                user-select: none;
+                cursor: pointer;
+            }
+
+                .data-table th:hover {
+                    background: var(--green-mid);
+                }
+
+        .sort-icon {
+            margin-left: .28rem;
+            opacity: .55;
+            font-size: .72rem;
+        }
+
+            .sort-icon.asc::after {
+                content: '▲';
+            }
+
+            .sort-icon.desc::after {
+                content: '▼';
+            }
+
+            .sort-icon.none::after {
+                content: '⇅';
+            }
+
+        .data-table td {
+            padding: .62rem .95rem;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+        }
+
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .data-table tbody tr:nth-child(even) {
+            background: #f4f8f0;
+        }
+
+        .data-table tbody tr:hover {
+            background: #ddeedd;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: .2rem .6rem;
+            border-radius: 20px;
+            font-size: .76rem;
+            font-weight: 700;
+        }
+
+        .bg-green {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .bg-blue {
+            background: #cce5ff;
+            color: #004085;
+        }
+
+        .bg-amber {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .bg-red {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .action-btns {
+            display: flex;
+            gap: .35rem;
+        }
+
+        .btn-act {
+            border: none;
+            border-radius: 6px;
+            padding: .28rem .55rem;
+            font-size: .76rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            transition: opacity .15s;
+            display: flex;
+            align-items: center;
+            gap: .22rem;
+        }
+
+            .btn-act svg {
+                width: 12px;
+                height: 12px;
+                stroke: currentColor;
+                fill: none;
+                stroke-width: 2;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+            }
+
+        .act-view {
+            background: #e0edff;
+            color: #1a56db;
+        }
+
+        .act-del {
+            background: #fde8e8;
+            color: #c0392b;
+        }
+
+        .act-edit {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .btn-act:hover {
+            opacity: .75;
+        }
+
+        .table-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: .55rem;
+            margin-top: .9rem;
+            font-size: .83rem;
+            color: var(--muted);
+        }
+
+        .pagination {
+            display: flex;
+            gap: .28rem;
+        }
+
+        .pg-btn {
+            border: 1.5px solid var(--border);
+            background: var(--white);
+            border-radius: 6px;
+            padding: .28rem .6rem;
+            font-family: inherit;
+            font-size: .8rem;
+            cursor: pointer;
+            color: var(--text);
+            transition: all .15s;
+        }
+
+            .pg-btn:hover, .pg-btn.active {
+                background: var(--green-dark);
+                color: var(--white);
+                border-color: var(--green-dark);
+            }
+
+            .pg-btn:disabled {
+                opacity: .35;
+                cursor: default;
+            }
+
+        .no-results {
+            text-align: center;
+            padding: 2.5rem;
+            color: var(--muted);
+            font-size: .93rem;
+        }
+
+        /* MODAL */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,.42);
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .2s;
+        }
+
+            .modal-overlay.open {
+                opacity: 1;
+                pointer-events: all;
+            }
+
+        .modal {
+            background: var(--white);
+            border-radius: 14px;
+            padding: 1.8rem 2.2rem;
+            max-width: 520px;
+            width: 92%;
+            box-shadow: 0 8px 40px rgba(0,0,0,.18);
+            transform: translateY(18px);
+            transition: transform .2s;
+        }
+
+        .modal-overlay.open .modal {
+            transform: translateY(0);
+        }
+
+        .modal-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.3rem;
+        }
+
+            .modal-head h3 {
+                font-family: 'Merriweather',serif;
+                font-size: 1.1rem;
+                color: var(--orange);
+            }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.35rem;
+            cursor: pointer;
+            color: var(--muted);
+            line-height: 1;
+        }
+
+            .modal-close:hover {
+                color: var(--text);
+            }
+
+        .modal-dl {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: .48rem 1.1rem;
+            font-size: .88rem;
+        }
+
+            .modal-dl dt {
+                font-weight: 700;
+                color: var(--green-dark);
+                white-space: nowrap;
+            }
+
+            .modal-dl dd {
+                color: var(--text);
+            }
+
+        @@media(max - width:720px) {
+            .form-grid {
+                grid-template-columns: 1fr
+            }
+
+            .card {
+                padding: 1.3rem 1.1rem
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <main>
+
+        <!-- TAB BAR -->
+        <div class="tab-bar">
+            <button class="tab-btn active" onclick="switchTab('info')" id="tab-info">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" /></svg>
+                About APO
+            </button>
+            <button class="tab-btn" onclick="switchTab('form')" id="tab-form">
+                <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" /></svg>
+                Add APO Data
+            </button>
+            <button class="tab-btn" onclick="switchTab('table')" id="tab-table">
+                <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18M3 15h18M9 3v18" /></svg>
+                View APO Records
+            </button>
+        </div>
+
+        <!-- ── PANEL: INFO ───────────────────────────────────────────────── -->
+        <div class="panel active" id="panel-info">
+            <div class="card" style="border-left:5px solid var(--green-dark)">
+                <div class="card-title">
+                    <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z" /><path d="M2 17l10 5 10-5" /><path d="M2 12l10 5 10-5" /></svg>
+                    What is an APO?
+                </div>
+                <p class="info-intro">
+                    An <strong>Annual Plantation Order (APO)</strong> is a structured annual work plan prepared by the Haryana Forest Department that governs all plantation and afforestation activities across the state. It defines scope, budget allocation, species selection, and geographic targeting of plantation drives for a given financial year, ensuring systematic green-cover expansion under various government schemes.
+                </p>
+                <div class="info-grid">
+                    <div class="info-card"><div class="info-card-title"><span class="dot"></span>Purpose</div><p>To plan, sanction, and monitor plantation works across forest ranges, beats, and blocks in a transparent, scheme-linked manner for each financial year.</p></div>
+                    <div class="info-card"><div class="info-card-title"><span class="dot"></span>Scope</div><p>Covers roadside plantation, social forestry, compensatory afforestation, watershed treatment, and eco-restoration activities throughout Haryana.</p></div>
+                    <div class="info-card"><div class="info-card-title"><span class="dot"></span>Governance</div><p>Prepared at Range level, approved at Divisional/Circle level, and tracked digitally via this M&amp;E portal for real-time accountability.</p></div>
+                    <div class="info-card"><div class="info-card-title"><span class="dot"></span>Linkage</div><p>Each APO entry is linked to a specific Scheme and Scheme Component (e.g., CAMPA, GIM) for accurate fund utilisation tracking.</p></div>
+                </div>
+                <div style="margin-bottom:1.2rem">
+                    <h3 style="font-family:'Merriweather',serif;font-size:.98rem;color:var(--green-dark);margin-bottom:.75rem;padding-bottom:.4rem;border-bottom:2px solid var(--border)">APO Data Fields — Reference Guide</h3>
+                    <table class="ref-table">
+                        <thead><tr><th>Field</th><th>Description</th><th>Example</th></tr></thead>
+                        <tbody>
+                            <tr><td>Reach Name</td><td>The specific geographic reach or plantation site within the beat where work is planned.</td><td>Panchkula North Reach</td></tr>
+                            <tr><td>Range</td><td>Administrative forest range under which the plantation site falls.</td><td>Morni Range</td></tr>
+                            <tr><td>Block</td><td>A sub-division of the range grouping multiple beats together for management.</td><td>Block-II Kalesar</td></tr>
+                            <tr><td>Beat</td><td>The smallest administrative unit of forest management, assigned to a Beat Guard.</td><td>Raipur Beat</td></tr>
+                            <tr><td>APO Year</td><td>The financial year for which this plantation order is being created.</td><td>2025–26</td></tr>
+                            <tr><td>Scheme</td><td>The government scheme under which funding and targets are allocated.</td><td>CAMPA, Green India Mission</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="info-note">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#d4a017" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" /></svg>
+                    <span><strong>Note:</strong> All fields are mandatory for APO record creation. Ensure the Range, Block, and Beat hierarchy is correctly selected before submitting.</span>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- ── PANEL: FORM ───────────────────────────────────────────────── -->
+        <div class="panel" id="panel-form">
+            <div class="card" style="max-width:900px;margin-left:auto;margin-right:auto;">
+
+                <div id="success-msg" style="display:none;margin-bottom:1.4rem;background:#d4edda;border:1px solid #a3d9b1;border-radius:10px;padding:.9rem 1.2rem;align-items:center;gap:.75rem;flex-wrap:wrap;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#155724" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><polyline points="20 6 9 17 4 12" /></svg>
+                    <span style="font-size:.92rem;font-weight:600;color:#155724;"><strong>Success!</strong> APO record created successfully! &nbsp;<a href="#" onclick="switchTab('table');return false" style="color:#155724;text-decoration:underline;">View in Records →</a></span>
+                    <button onclick="document.getElementById('success-msg').style.display='none'" style="margin-left:auto;background:none;border:none;font-size:1.2rem;cursor:pointer;color:#155724;line-height:1;">✕</button>
+                </div>
+
+                <h2 style="font-family:'Merriweather',serif;font-size:1.9rem;color:#a0522d;text-align:center;margin-bottom:2rem;font-weight:700;">Add APO Data</h2>
+
+                <form asp-action="AddAPO" asp-controller="ForestDept" method="post" class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-6">
+
+                        <!-- Left Column -->
+                        <div class="space-y-4">
+                            <div>
+                                <label asp-for="ReachName" class="block text-sm font-bold text-gray-700 mb-1">Reach Name</label>
+                                <input asp-for="ReachName" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition" />
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold text-gray-700 mb-1">Block</label>
+                                <select id="ddlBlock" asp-for="SelectedBlock" asp-items="Model.Blocks" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition">
+                                    <option value="">Select Block</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold text-gray-700 mb-1">APO Year</label>
+                                <select asp-for="Year" asp-items="Model.Years" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 bg-white">
+                                    <option value="">Select Year</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Right Column -->
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-bold text-gray-700 mb-1">Range</label>
+                                <select id="ddlRange" asp-for="SelectedRange" asp-items="Model.Ranges" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition">
+                                    <option value="">Select Range</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold text-gray-700 mb-1">Beat</label>
+                                <select id="ddlBeat" asp-for="SelectedBeat" asp-items="Model.Beats" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition">
+                                    <option value="">Select Beat</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold text-gray-700 mb-1">Scheme</label>
+                                <select id="ddlScheme" asp-for="SelectedScheme" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition">
+                                    <option value="">Select Scheme</option>
+                                    @foreach (var scheme in Model.Schemes)
+                                    {
+                                        <option value="@scheme.Value">@scheme.Text</option>
+                                    }
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold text-gray-700 mb-1">Scheme Component</label>
+                                <select id="ddlSchemeComponent" asp-for="SelectedSchemeComponent" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition">
+                                    <option value="">Select Scheme Component</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-6">
+                        <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-8 rounded shadow-md transition duration-200 ease-in-out transform hover:-translate-y-0.5">
+                            Create
+                        </button>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+
+
+        <!-- ── PANEL: TABLE ──────────────────────────────────────────────── -->
+        <div class="panel" id="panel-table">
+
+            <div class="stats-row" id="stats-row"></div>
+
+            <div class="card">
+                <div class="card-title">
+                    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18M3 15h18M9 3v18" /></svg>
+                    APO Records
+                </div>
+
+                <!-- Toolbar -->
+                <div class="table-toolbar">
+                    <div class="search-box">
+                        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
+                        <input type="text" id="search-input" placeholder="Search reach, range, scheme…" oninput="applyFilters()" />
+                    </div>
+                    <span class="filter-lbl">Year</span>
+                    <select class="filter-sel" id="filter-year" onchange="applyFilters()">
+                        <option value="">All</option>
+                    </select>
+                    <span class="filter-lbl">Range</span>
+                    <select class="filter-sel" id="filter-range" onchange="applyFilters()">
+                        <option value="">All</option>
+                    </select>
+                    <span class="filter-lbl">Scheme</span>
+                    <select class="filter-sel" id="filter-scheme" onchange="applyFilters()">
+                        <option value="">All</option>
+                    </select>
+                    <button class="btn-reset" onclick="resetFilters()">
+                        <svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10" /><path d="M3.51 15a9 9 0 1 0 .49-4.95" /></svg>
+                        Reset
+                    </button>
+                    <button class="btn-export" onclick="exportCSV()">
+                        <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
+                        Export CSV
+                    </button>
+                </div>
+
+                <!-- Table -->
+                <div class="data-table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th onclick="sortTable('id')">ID<span class="sort-icon asc" id="si-id"></span></th>
+                                <th onclick="sortTable('reach')">Reach Name<span class="sort-icon none" id="si-reach"></span></th>
+                                <th onclick="sortTable('range')">Range<span class="sort-icon none" id="si-range"></span></th>
+                                <th onclick="sortTable('block')">Block<span class="sort-icon none" id="si-block"></span></th>
+                                <th onclick="sortTable('beat')">Beat<span class="sort-icon none" id="si-beat"></span></th>
+                                <th onclick="sortTable('year')">APO Year<span class="sort-icon none" id="si-year"></span></th>
+                                <th onclick="sortTable('scheme')">Scheme<span class="sort-icon none" id="si-scheme"></span></th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-body"></tbody>
+                    </table>
+                </div>
+
+                <div class="table-footer">
+                    <span id="row-count"></span>
+                    <div class="pagination" id="pagination"></div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- MODAL -->
+    <div class="modal-overlay" id="modal" onclick="closeModal(event)">
+        <div class="modal">
+            <div class="modal-head">
+                <h3 id="modal-title">APO Record Detail</h3>
+                <button class="modal-close" onclick="closeModalDirect()">✕</button>
+            </div>
+            <dl class="modal-dl" id="modal-body"></dl>
+        </div>
+    </div>
+
+    <!-- EDIT MODAL -->
+    <div class="modal-overlay" id="edit-modal" onclick="closeEditModal(event)">
+        <div class="modal">
+            <div class="modal-head">
+                <h3 id="edit-modal-title">Edit APO Record</h3>
+                <button class="modal-close" onclick="closeEditModalDirect()">✕</button>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:.4rem;">
+                <input type="hidden" id="edit-id" />
+                <label style="font-size:.86rem;font-weight:700;color:var(--text);">Reach Name</label>
+                <input type="text" id="edit-reach" style="padding:.58rem .85rem;border:1.5px solid var(--border);border-radius:7px;font-family:inherit;font-size:.9rem;outline:none;" />
+                <button class="btn-create" onclick="saveEdit()" style="align-self:flex-start;">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+
+        $(document).ready(function () {
+            // 1. Range Selection -> Load Blocks
+            $('#ddlRange').change(function () {
+                var rangeId = $(this).val();
+                $("#ddlBlock").empty().append('<option value="">Select Block</option>');
+                $("#ddlBeat").empty().append('<option value="">Select Beat</option>');
+
+                if (rangeId) {
+                    $.getJSON('@Url.Action("GetBlocks", "ForestDept")', { rangeId: rangeId }, function (data) {
+                        $.each(data, function (i, item) {
+                            $("#ddlBlock").append('<option value="' + item.value + '">' + item.text + '</option>');
+                        });
+                    });
+                }
+            });
+
+            // 2. Block Selection -> Load Beats
+            $('#ddlBlock').change(function () {
+                var blockId = $(this).val();
+                $("#ddlBeat").empty().append('<option value="">Select Beat</option>');
+
+                if (blockId) {
+                    $.getJSON('@Url.Action("GetBeats", "ForestDept")', { blockId: blockId }, function (data) {
+                        $.each(data, function (i, item) {
+                            $("#ddlBeat").append('<option value="' + item.value + '">' + item.text + '</option>');
+                        });
+                    });
+                }
+            });
+
+            // 3. Scheme Selection -> Load Components
+            $('#ddlScheme').change(function () {
+                var schemeId = $(this).val();
+                $("#ddlSchemeComponent").empty().append('<option value="">Select Scheme Component</option>');
+
+                if (schemeId) {
+                    $.getJSON('@Url.Action("GetComponentsByScheme", "ForestDept")', { schemeId: schemeId }, function (data) {
+                        $.each(data, function (i, item) {
+                            $("#ddlSchemeComponent").append('<option value="' + item.value + '">' + item.text + '</option>');
+                        });
+                    });
+                }
+            });
+        });
+
+        // ── TABLE DATA (now loaded from the server — see loadRecords())
+        let allRecords = [];
+        let filtered = [];
+        let sortKey = 'id', sortDir = 'asc', currentPage = 1;
+        const PER_PAGE = 100;
+
+        // ── TABS
+        function switchTab(tab){
+          ['info','form','table'].forEach(t=>{
+            document.getElementById('panel-'+t).classList.toggle('active',t===tab);
+            document.getElementById('tab-'+t).classList.toggle('active',t===tab);
+          });
+          if(tab==='table'){ loadRecords(); }
+        }
+
+        // ── LOAD REAL DATA FROM SERVER
+        async function loadRecords(){
+          const tbody = document.getElementById('table-body');
+          tbody.innerHTML = '<tr><td colspan="9" class="no-results">Loading records…</td></tr>';
+          try{
+            const res = await fetch('@Url.Action("GetApoRecords", "ForestDept")');
+            if(!res.ok) throw new Error('Request failed: ' + res.status);
+            allRecords = await res.json();
+            populateFilterOptions();
+            applyFilters();
+            renderStats();
+          }catch(err){
+            tbody.innerHTML = `<tr><td colspan="9" class="no-results">Failed to load records: ${err.message}</td></tr>`;
+            console.error(err);
+          }
+        }
+
+        // Fill Year / Range / Scheme filter dropdowns from whatever values actually exist in the data
+        function populateFilterOptions(){
+          const fillSelect = (id, values) => {
+            const sel = document.getElementById(id);
+            const current = sel.value;
+            sel.innerHTML = '<option value="">All</option>' +
+              values.map(v => `<option value="${v}">${v}</option>`).join('');
+            if(values.includes(current)) sel.value = current;
+          };
+          fillSelect('filter-year',   [...new Set(allRecords.map(r=>r.year))].filter(Boolean).sort());
+          fillSelect('filter-range',  [...new Set(allRecords.map(r=>r.range))].filter(Boolean).sort());
+          fillSelect('filter-scheme', [...new Set(allRecords.map(r=>r.scheme))].filter(Boolean).sort());
+        }
+
+        // ── FILTERS
+        function applyFilters(){
+          const q   = document.getElementById('search-input').value.toLowerCase();
+          const yr  = document.getElementById('filter-year').value;
+          const rng = document.getElementById('filter-range').value;
+          const sch = document.getElementById('filter-scheme').value;
+          filtered  = allRecords.filter(r=>
+            (!q  || [r.reach,r.range,r.block,r.beat,r.scheme,r.status].join(' ').toLowerCase().includes(q)) &&
+            (!yr  || r.year===yr) && (!rng || r.range===rng) &&
+            (!sch || r.scheme===sch)
+          );
+          sortData(); currentPage=1; render();
+        }
+        function resetFilters(){
+          document.getElementById('search-input').value='';
+          ['filter-year','filter-range','filter-scheme'].forEach(id=>document.getElementById(id).value='');
+          applyFilters();
+        }
+
+        // ── SORT
+        function sortTable(key){
+          if(sortKey===key) sortDir=sortDir==='asc'?'desc':'asc'; else{sortKey=key;sortDir='asc';}
+          sortData(); render();
+        }
+        function sortData(){
+          filtered.sort((a,b)=>{
+            if(sortKey==='id') return sortDir==='asc'?a.id-b.id:b.id-a.id;
+            const va=String(a[sortKey]??'').toLowerCase(), vb=String(b[sortKey]??'').toLowerCase();
+            return sortDir==='asc'?va.localeCompare(vb):vb.localeCompare(va);
+          });
+          ['id','reach','range','block','beat','year','scheme'].forEach(k=>{
+            const el=document.getElementById('si-'+k); if(!el)return;
+            el.className='sort-icon '+(k===sortKey?sortDir:'none');
+          });
+        }
+
+        // ── RENDER TABLE
+        function render(){
+          const total=filtered.length;
+          const pages=Math.max(1,Math.ceil(total/PER_PAGE));
+          if(currentPage>pages) currentPage=pages;
+          const start=(currentPage-1)*PER_PAGE;
+          const slice=filtered.slice(start,start+PER_PAGE);
+          const tbody=document.getElementById('table-body');
+          if(!slice.length){
+            tbody.innerHTML='<tr><td colspan="9" class="no-results">No records match your filters. <a href="#" onclick="resetFilters();return false" style="color:var(--blue)">Clear filters</a></td></tr>';
+          } else {
+            tbody.innerHTML=slice.map(r=>`
+              <tr>
+                <td><strong>${r.id}</strong></td>
+                <td>${r.reach ?? ''}</td>
+                <td>${r.range ?? ''}</td>
+                <td>${r.block ?? ''}</td>
+                <td>${r.beat ?? ''}</td>
+                <td>${r.year ?? ''}</td>
+                <td>${r.scheme ?? ''}</td>
+                <td><span class="badge bg-green">Active</span></td>
+                <td>
+                          <div class="action-btns">
+          <button class="btn-act act-view" onclick="viewRecord(${r.id})">
+            <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>View
+          </button>
+          <button class="btn-act act-edit" onclick="editRecord(${r.id})">
+            <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Edit
+          </button>
+          <button class="btn-act act-del" onclick="deleteRecord(${r.id})">
+            <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>Delete
+          </button>
+        </div>
+                </td>
+              </tr>`).join('');
+          }
+          const end=Math.min(start+PER_PAGE,total);
+          document.getElementById('row-count').textContent=total?`Showing ${start+1}–${end} of ${total} record${total!==1?'s':''}` : 'No records';
+          let pg='';
+          pg+=`<button class="pg-btn" onclick="goPage(${currentPage-1})" ${currentPage===1?'disabled':''}>‹</button>`;
+          for(let p=1;p<=pages;p++){
+            if(pages<=6||p===1||p===pages||Math.abs(p-currentPage)<=1)
+              pg+=`<button class="pg-btn ${p===currentPage?'active':''}" onclick="goPage(${p})">${p}</button>`;
+            else if(Math.abs(p-currentPage)===2)
+              pg+=`<span style="padding:.28rem .2rem;color:var(--muted)">…</span>`;
+          }
+          pg+=`<button class="pg-btn" onclick="goPage(${currentPage+1})" ${currentPage===pages?'disabled':''}>›</button>`;
+          document.getElementById('pagination').innerHTML=pg;
+        }
+        function goPage(p){ const pages=Math.max(1,Math.ceil(filtered.length/PER_PAGE)); currentPage=Math.max(1,Math.min(p,pages)); render(); }
+
+        // ── STATS
+        function renderStats(){
+          const t=allRecords.length;
+          const yrs=[...new Set(allRecords.map(r=>r.year))].filter(Boolean).length;
+          const rngs=[...new Set(allRecords.map(r=>r.range))].filter(Boolean).length;
+          const schs=[...new Set(allRecords.map(r=>r.scheme))].filter(Boolean).length;
+          document.getElementById('stats-row').innerHTML=`
+            <div class="stat-card"><div class="stat-val">${t}</div><div class="stat-lbl">Total Records</div></div>
+            <div class="stat-card"><div class="stat-val" style="color:#155724">${t}</div><div class="stat-lbl">Active</div></div>
+            <div class="stat-card"><div class="stat-val">${yrs}</div><div class="stat-lbl">APO Years</div></div>
+            <div class="stat-card"><div class="stat-val">${rngs}</div><div class="stat-lbl">Ranges</div></div>
+            <div class="stat-card"><div class="stat-val">${schs}</div><div class="stat-lbl">Schemes</div></div>
+          `;
+        }
+
+        // ── ACTIONS
+        function viewRecord(id){
+          const r=allRecords.find(x=>x.id===id); if(!r)return;
+          document.getElementById('modal-title').textContent='APO Record #'+r.id;
+          document.getElementById('modal-body').innerHTML=`
+            <dt>Reach Name</dt><dd>${r.reach ?? ''}</dd>
+            <dt>Range</dt><dd>${r.range ?? ''}</dd>
+            <dt>Block</dt><dd>${r.block ?? ''}</dd>
+            <dt>Beat</dt><dd>${r.beat ?? ''}</dd>
+            <dt>APO Year</dt><dd>${r.year ?? ''}</dd>
+            <dt>Scheme</dt><dd>${r.scheme ?? ''}</dd>
+            <dt>Status</dt><dd><span class="badge bg-green">Active</span></dd>
+          `;
+          document.getElementById('modal').classList.add('open');
+        }
+        function closeModal(e){ if(e.target===document.getElementById('modal'))closeModalDirect(); }
+        function closeModalDirect(){ document.getElementById('modal').classList.remove('open'); }
+
+        // ── EXPORT CSV
+        function exportCSV(){
+          const headers=['ID','Reach Name','Range','Block','Beat','APO Year','Scheme','Status'];
+          const rows=filtered.map(r=>[r.id,r.reach,r.range,r.block,r.beat,r.year,r.scheme,'Active'].map(v=>`"${v ?? ''}"`).join(','));
+          const csv=[headers.join(','),...rows].join('\n');
+          const a=document.createElement('a');
+          a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+          a.download='APO_Records.csv'; a.click();
+        }
+
+                // ── EDIT
+        function editRecord(id){
+          const r = allRecords.find(x=>x.id===id); if(!r) return;
+          document.getElementById('edit-id').value = r.id;
+          document.getElementById('edit-reach').value = r.reach ?? '';
+          document.getElementById('edit-modal-title').textContent = 'Edit APO Record #' + r.id;
+          document.getElementById('edit-modal').classList.add('open');
+        }
+        function closeEditModal(e){ if(e.target===document.getElementById('edit-modal')) closeEditModalDirect(); }
+        function closeEditModalDirect(){ document.getElementById('edit-modal').classList.remove('open'); }
+
+        async function saveEdit(){
+          const id = parseInt(document.getElementById('edit-id').value);
+          const newName = document.getElementById('edit-reach').value.trim();
+          if(!newName){ alert('Reach Name cannot be empty.'); return; }
+
+          try{
+            const res = await fetch('@Url.Action("EditApo", "ForestDept")', {
+              method: 'POST',
+              headers: {'Content-Type':'application/json'},
+              body: JSON.stringify({ id: id, reachName: newName })
+            });
+            if(!res.ok) throw new Error('Request failed: ' + res.status);
+
+            const rec = allRecords.find(x=>x.id===id);
+            if(rec) rec.reach = newName;
+            closeEditModalDirect();
+            applyFilters();
+          }catch(err){
+            alert('Failed to update record: ' + err.message);
+            console.error(err);
+          }
+        }
+
+        // ── DELETE (soft delete: sets IsActive = false, never removes the row)
+        async function deleteRecord(id){
+          const r = allRecords.find(x=>x.id===id); if(!r) return;
+
+          const ok = confirm(`Are you sure you want to delete record #${r.id} — "${r.reach ?? ''}"?\n\nThis record will be deactivated, not permanently removed.`);
+          if(!ok) return;
+
+          try{
+            const res = await fetch('@Url.Action("DeleteApo", "ForestDept")', {
+              method: 'POST',
+              headers: {'Content-Type':'application/json'},
+              body: JSON.stringify({ id: id })
+            });
+            if(!res.ok) throw new Error('Request failed: ' + res.status);
+
+            // remove from the local list since GetApoRecords should only return active rows
+            allRecords = allRecords.filter(x => x.id !== id);
+            populateFilterOptions();
+            applyFilters();
+            renderStats();
+          }catch(err){
+            alert('Failed to delete record: ' + err.message);
+            console.error(err);
+          }
+        }
+
+    </script>
+
+
+</body>
+</html>
